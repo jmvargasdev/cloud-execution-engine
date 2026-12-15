@@ -91,13 +91,13 @@ def critical(engine,frames,count,depth,multipv):
                           "lines":lines(engine,b,depth,multipv)}
                          for _,ply,b,m,s,t in chosen]}
 
-def build(binary: Path):
+def build(binary: Path, *, server: FastMCP | None = None):
     with binary.open("rb") as s:
         binary_hash=hashlib.file_digest(s,"sha256").hexdigest()
     if binary_hash!=BINARY_SHA or chess.__version__!="1.11.2":
         raise RuntimeError("runtime_verification_failed")
-    # Explicitly loopback-only. A remotely authenticated ingress is not implemented here.
-    app=FastMCP("CEE Stockfish",host="127.0.0.1",port=8765,
+    # The default remains loopback-only; alternate transport is explicit.
+    app=server if server is not None else FastMCP("CEE Stockfish",host="127.0.0.1",port=8765,
                 stateless_http=True,json_response=True)
 
     @app.tool()
