@@ -88,3 +88,21 @@ source update date, retrieval UTC and latency; source and schema failures
 return no rows. The dataset has separate terms; this code does not include
 downloaded data. The prototype does not run inside GitHub Actions or through
 the CEE dispatcher. GDP figures are not trading signals.
+
+## IfcOpenShell (05.8)
+The CEE test writes, reopens and checks a synthetic IFC4 solid with one storey,
+one slab and metre units. Use [the pinned wheel](ifc-source.json) and
+[observed dependencies](ifc-observed-requirements.txt) in a disposable Python
+3.12 Linux x86-64 environment. Verify SHA-256 against the distribution before
+installing; the inventory records the tested versions, not a full license
+or supply-chain audit. EXPRESS rule execution required pytest 8.4.2 in this
+environment; install it only as a test dependency.
+
+Run `timeout 45s python -B -m cee.ifc_smoke --out /tmp/new-cee-ifc-run` and
+`python -B -m unittest discover -s tests -v`. The output folder must not
+already exist. The test compares the tessellated mesh to an analytic reference
+(10 x 15 m, 150 m²) and checks rejection of a different size and millimetre
+units. Regeneration checks semantic equality, not necessarily IFC header
+timestamps. This is not a second IFC viewer, architectural documentation,
+code compliance, structural design, or AIE integration. No binary included,
+engine dispatch enabled or GitHub workflow changed.
