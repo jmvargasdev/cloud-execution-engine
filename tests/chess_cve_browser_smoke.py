@@ -26,7 +26,7 @@ window.addEventListener('message', async ({source,data:m})=>{
     send({method:'ui/notifications/tool-result',params:INITIAL});
   }else if(m.method==='tools/call'){
     const result=await fetch('/test-tool',{method:'POST',body:JSON.stringify(m.params)}).then(r=>r.json());
-    send({id:m.id,result});
+    setTimeout(()=>send({id:m.id,result}),450);
   }else if(m.id!==undefined)send({id:m.id,result:{}});
 });
 </script><iframe src="/widget" sandbox="allow-scripts"></iframe>"""
@@ -72,7 +72,13 @@ def run(binary, browser_path, evidence):
                     elif path=="/test-tool":
                         args=route.request.post_data_json
                         calls.append(args)
-                        route.fulfill(json=mcp("tools/call",args))
+                        wire=mcp("tools/call",args)
+                        # Test both protocol-valid layouts with real engine output.
+                        if touch:
+                            value=wire.get("structuredContent") or json.loads(wire["content"][0]["text"])
+                            wire={"structuredContent":{},"content":[{"type":"text","text":"metadata"},
+                                                                   {"type":"text","text":json.dumps(value)}]}
+                        route.fulfill(json=wire)
                     else:
                         route.abort()
                 page.route("**/*",dispatch)
@@ -95,9 +101,21 @@ def run(binary, browser_path, evidence):
                 click(f.locator("#refresh"))
                 expect(f.locator("#status")).to_contain_text("respondió")
                 expect(f.locator("#bar")).to_be_visible()
-                assert calls[-1]["name"]=="stockfish_analysis" and calls[-1]["arguments"]["position"]!=first["structuredContent"]["engine_evidence"]["positions"][0]["fen"]
+                assert calls[-1]["name"]=="cve_evaluate" and calls[-1]["arguments"]["fen"]!=first["structuredContent"]["engine_evidence"]["positions"][0]["fen"]
+                value=f.locator("#bar").get_attribute("value")
+                assert 0.0<=float(value)<=100.0
                 click(f.locator("#unbranch"))
                 expect(f.locator("#frame")).to_contain_text("0 / 10")
+                # A verified callback returns while another position is on screen.
+                click(f.locator("#pvs button").last)
+                click(f.locator("#next"))
+                click(f.locator("#refresh"))
+                click(f.locator("#notation button").last)
+                expect(f.locator("#frame")).to_contain_text("10 / 10")
+                expect(f.locator("#status")).to_contain_text("posición cambió")
+                expect(f.locator("#bar")).to_be_hidden()
+                expect(f.locator("#evaluation")).to_contain_text("Sin evaluación")
+
                 click(f.locator("#notation button").last)
                 expect(f.locator("#frame")).to_contain_text("10 / 10")
                 expect(f.locator("#board svg")).to_have_attribute("viewBox","0 0 488 488")
@@ -120,10 +138,10 @@ def run(binary, browser_path, evidence):
                 click(f.get_by_role("button",name="Inicio",exact=True))
                 f.locator("#board svg").screenshot(path=str(Path(evidence)/f"native-{width}-{dpr}x.png"))
                 outcomes.append(dict(width=width,dpr=dpr,touch=touch,font_svg=font,
-                                     font_css_px=round(float(font[:-2])*box["width"]/488,2),branch_call=True))
+                                     font_css_px=round(float(font[:-2])*box["width"]/488,2),branch_call=True,stale_callback_rejected=True,bar_value=float(value)))
                 context.close()
             browser.close()
-        assert len(calls)==3
+        assert len(calls)==6
         print(json.dumps({"host":"local harness, not ChatGPT","browser":browser.version,"results":outcomes}))
 
 if __name__=="__main__":
