@@ -1,0 +1,15 @@
+{
+  "engine": "Stockfish",
+  "version": "19",
+  "license": "GPL-3.0-or-later",
+  "release": "https://github.com/official-stockfish/Stockfish/releases/tag/sf_19",
+  "archive_url": "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-linux-x86-64-universal.tar.gz",
+  "archive_sha256": "9defc0d4e55d49c65a6d042f3e571a39fcea499ade6dbe741b53b8c65e03611f",
+  "binary_sha256": "0f83d24cc46d2c66c60f16001af5444873bc112b7d028594513426894c12da19",
+  "rules_package": "chess",
+  "rules_version": "1.11.2",
+  "rules_license": "GPL-3.0-or-later",
+  "rules_source": "https://pypi.org/project/chess/1.11.2/",
+  "rules_archive_url": "https://files.pythonhosted.org/packages/93/09/7d04d7581ae3bb8b598017941781bceb7959dd1b13e3ebf7b6a2cd843bc9/chess-1.11.2.tar.gz",
+  "rules_archive_sha256": "a8b43e5678fdb3000695bdaa573117ad683761e5ca38e591c4826eba6d25bb39"
+}
