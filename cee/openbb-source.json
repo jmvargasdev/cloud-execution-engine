@@ -1,0 +1,8 @@
+{"package":"openbb-core","version":"2.0.0","license":"Apache-2.0",
+ "source":"https://pypi.org/project/openbb-core/2.0.0/",
+ "wheel_url":"https://files.pythonhosted.org/packages/78/65/9e5d11b6ef5b49e21efc869a495f142419d658197fe59cd1676736311461/openbb_core-2.0.0-py3-none-any.whl",
+ "wheel_sha256":"4b11b3efd2f1a7b225ba45344423fed1b9c3ac0a90f14a94791ce33352030908",
+ "dataset":"World Development Indicators, NY.GDP.MKTP.CD",
+ "unit":"current USD",
+ "dataset_url":"https://data.worldbank.org/indicator/NY.GDP.MKTP.CD",
+ "dataset_terms":"https://www.worldbank.org/ext/en/legal/terms-conditions/datasets"}
