@@ -1,0 +1,1 @@
+{"name":"cee-chess-visual-spike","version":"0.1.0","type":"module","private":true,"scripts":{"test":"node --test"},"dependencies":{"@modelcontextprotocol/ext-apps":"2.0.4","chess.js":"1.4.0"},"devDependencies":{"esbuild":"0.25.12"}}

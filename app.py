@@ -30,7 +30,9 @@ def verify_engine():
 
 def make_app():
     cfg = [os.environ.get("CEE_OAUTH_" + key) for key in KEYS]
-    inner = app_for(BINARY, OAuthConfig(*cfg)) if all(cfg) else None
+    inner = (app_for(BINARY, OAuthConfig(*cfg), cve_enabled=True)
+             if all(cfg) and os.environ.get("CEE_CVE_UI") == "1"
+             else app_for(BINARY, OAuthConfig(*cfg)) if all(cfg) else None)
 
     @asynccontextmanager
     async def lifespan(_):

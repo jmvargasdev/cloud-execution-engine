@@ -91,7 +91,7 @@ def critical(engine,frames,count,depth,multipv):
                           "lines":lines(engine,b,depth,multipv)}
                          for _,ply,b,m,s,t in chosen]}
 
-def build(binary: Path, *, server: FastMCP | None = None):
+def build(binary: Path, *, server: FastMCP | None = None, cve_domain: str | None = None):
     with binary.open("rb") as s:
         binary_hash=hashlib.file_digest(s,"sha256").hexdigest()
     if binary_hash!=BINARY_SHA or chess.__version__!="1.11.2":
@@ -100,7 +100,7 @@ def build(binary: Path, *, server: FastMCP | None = None):
     app=server if server is not None else FastMCP("CEE Stockfish",host="127.0.0.1",port=8765,
                 stateless_http=True,json_response=True)
 
-    @app.tool()
+    @app.tool(meta={"ui":{"visibility":["model","app"]},"openai/widgetAccessible":True} if cve_domain else None)
     def stockfish_analysis(format: Literal["fen","pgn"],position: str,depth: Depth=12,
                            multipv: Multi=3,critical_positions: Count=3) -> dict:
         """Compute verified candidates for one FEN or report bounded critical moments of one PGN."""
@@ -132,6 +132,9 @@ def build(binary: Path, *, server: FastMCP | None = None):
             return {"schema_version":2,"status":"engine_unavailable","positions":[]}
         finally:
             CALL_LOCK.release()
+    if cve_domain:
+        from .cve_mcp import register_cve
+        register_cve(app, stockfish_analysis, cve_domain)
     return app
 
 def main():
