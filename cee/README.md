@@ -71,3 +71,36 @@ side-to-move perspective and legal principal variations. The exact opening
 score/PV is an observation, not a portability guarantee. This version is a
 cloud-run prototype, not connected to a workflow, registry dispatch, public
 API or another plugin. The VTracer workflow is unchanged.
+
+## Stockfish conversational MCP prototype
+Source-only, loopback. No hosted service, OAuth, platform tunnel or plugin
+binding is activated. In a disposable Linux x86-64 cloud environment, install
+the Python packages from `cee/chess-mcp-observed-requirements.txt` (observed
+version snapshot, not a hash lock). Run `python -B -m cee.chess_mcp`. Startup
+fetches the fixed official Stockfish archive into a clean temporary directory,
+checks archive and executable SHA-256, and starts a single-process MCP on
+loopback. Shutdown removes the temporary executable. No user positions are
+sent to the binary distributor. No credentials are included or requested.
+
+Run `python -B tests/chess_mcp_transport.py` from a separate process in the
+same cloud environment. It performs MCP initialize, tools/list and tools/call
+with synthetic FEN/PGN; it is not a ChatGPT conversation.
+
+The single `stockfish_analysis` tool accepts FEN or one standard PGN,
+MultiPV 1–5, depth limit 1–20 and 1–4 PGN critical positions. PGN triage
+samples at most eight positions and compares best vs played from the same
+side; it does not exhaustively review every move. Depth is a cap, not a
+guarantee: time/node budgets apply. Scores are from White's perspective;
+mate sentinels used internally for ranking are not printed as centipawns.
+The model uses verified candidates as inputs to MCEP/CSR, not as substitutes
+for strategic reasoning. Failed/unavailable requests contain no scores.
+
+To validate in ChatGPT, keep an authenticated private ingress or supported
+[Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)
+on an approved no-cost cloud runtime. Check workspace association and tunnel
+permissions. Do not expose this loopback prototype directly. Link the
+verified server to the private plugin, then use a new normal ChatGPT chat:
+ask for the FEN test and PGN multi-position test, inspect the actual
+`stockfish_analysis` tool invocation, and verify that the response cites
+the computed depth/lines and separates MCEP/CSR interpretations. Until that
+passes, no conversational deployment or unattended availability is claimed.
