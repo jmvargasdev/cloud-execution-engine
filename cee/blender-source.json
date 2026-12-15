@@ -1,0 +1,6 @@
+{"engine":"Blender","version":"4.3.2","license":"GNU GPL (Blender distribution)",
+ "upstream_release":"https://download.blender.org/release/Blender4.3/",
+ "upstream_license":"https://www.blender.org/about/license/",
+ "cli_documentation":"https://docs.blender.org/manual/es/4.3/advanced/command_line/arguments.html",
+ "observed_linux_binary_sha256":"0dfe9af0f3e67643ecf15327fa5e14e7315f61d1a81afdcafe76a71b1918e2b4",
+ "runtime_provenance":"Preexisting managed Linux binary; observed hash not asserted to match upstream tarball. No redistribution."}

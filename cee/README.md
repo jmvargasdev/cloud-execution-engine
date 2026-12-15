@@ -106,3 +106,18 @@ units. Regeneration checks semantic equality, not necessarily IFC header
 timestamps. This is not a second IFC viewer, architectural documentation,
 code compliance, structural design, or AIE integration. No binary included,
 engine dispatch enabled or GitHub workflow changed.
+
+## Blender (05.9)
+Use Blender 4.3.2 in a disposable cloud Linux environment with an approved
+binary. See [observed version and license sources](blender-source.json);
+the observed executable is not redistributed nor claimed to be reproduced
+from upstream. No desktop installation or GPU is required by this probe.
+
+Run `python -B -m cee.blender_smoke --binary /path/to/blender --out /tmp/new-cee-blender-job`.
+It builds a synthetic scene, renders a 160×120 PNG in Cycles CPU
+(two threads, eight samples) and exports the two marked meshes as GLB.
+Separate Blender invocation reopens the native file and imports the GLB;
+the Python verifier inspects PNG dimensions and the GLB header/object inventory.
+Each Blender subprocess is capped at 45 seconds. No incoming scene, user
+artwork, plugin or add-on is used. This tests a narrow export path, not
+interoperability with all renderers, AIE production or public dispatch.
