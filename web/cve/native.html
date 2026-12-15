@@ -1,0 +1,38 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chess Visual Engine</title>
+<style>
+:root{color-scheme:light dark;font:14px/1.4 system-ui;--motor:#21604b;--mcep:#935f12;--csr:#324da6}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;padding:12px}h2,h3{margin:.25rem 0}p{margin:.4rem 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:14px}#board{container-type:inline-size}#board svg{display:block;width:100%;height:auto;border-radius:6px}@container(max-width:420px){#board .cve-coordinate{font-size:18px;font-weight:650}}
+button,select{min-height:44px;padding:.4rem .62rem;margin:.15rem;border:1px solid #8b8b8b;border-radius:.4rem}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #5296ed}
+button:disabled{opacity:.55}.scroll{display:flex;flex-wrap:wrap;max-height:9rem;overflow:auto;border-block:1px solid #999}
+.current{outline:2px solid #5296ed}.muted{opacity:.82}#bar{display:block;width:100%;height:12px;accent-color:var(--motor)}
+#pvs button{display:block;text-align:left;width:100%}output{min-height:1.2em;display:block}#marks{padding-left:1.2rem;overflow-wrap:anywhere}
+@media(max-width:620px){.cols{grid-template-columns:1fr}}
+</style></head>
+<body><h2>Chess Visual Engine</h2><p id="status" role="status">Esperando los datos del análisis…</p>
+<div id="widget" class="cols" hidden>
+<section aria-label="Tablero">
+<div id="board"></div>
+<fieldset id="visual"><legend>Estilo del tablero</legend>
+<label>Escala <select id="scale"><option value="legacy">89,29%</option><option value="balanced" selected>95%</option><option value="full">100%</option></select></label>
+<label>Paleta <select id="palette"><option value="lichess" selected>Lichess</option><option value="cve">CVE</option></select></label>
+<label>Marco <select id="frame-style"><option value="minimal" selected>Minimalista</option><option value="classic">Clásico</option></select></label>
+</fieldset><p id="frame" aria-live="polite"></p>
+<button id="prev" type="button">Anterior</button><button id="next" type="button">Siguiente</button><button id="flip" type="button">Invertir</button>
+<button id="unbranch" type="button" hidden>Volver a la partida</button>
+<div><label for="jump">Ir a media jugada</label> <input id="jump" type="range" min="0" max="0" value="0" step="1"></div>
+</section>
+<section aria-label="Movimientos, evaluación y variantes">
+<h3>Evaluación de Stockfish 19</h3><output id="evaluation" aria-live="polite"></output>
+<progress id="bar" aria-label="Ventaja de blancas, escala visual no lineal" max="100" hidden></progress>
+<p class="muted" id="sample"></p>
+<button id="refresh" type="button" disabled>Analizar esta posición</button><p class="muted">El botón solicita a Stockfish la posición actual; navegar no consume una llamada.</p>
+<h3>Variantes MultiPV</h3><div id="pvs"></div>
+<label for="mode">Modo visual</label> <select id="mode"><option value="hybrid">Híbrido</option><option value="pure">Solo Stockfish</option><option value="strategic">Estratégico</option></select>
+<ul id="marks" aria-label="Interpretación MCEP y CSR"></ul>
+<h3>Movimientos de la partida</h3><div id="notation" class="scroll" aria-label="Notación"></div>
+</section></div>
+<p class="muted">Cburnett © Colin M. L. Burnett vía Lichess, GPL-2.0 o posterior. CVE Visual Standard v1.0.0. Navegación local; el cálculo autenticado solo se realiza bajo demanda o al abrir el tablero.</p>
+<script>/*__BUNDLE__*/</script></body></html>

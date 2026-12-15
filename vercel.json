@@ -3,10 +3,10 @@
   "framework": "fastapi",
   "functions": {
     "app.py": {
-      "includeFiles": "{_engine/stockfish,cee/stockfish-source.json}",
+      "includeFiles": "{_engine/stockfish,cee/stockfish-source.json,cee/cve_widget.html}",
       "maxDuration": 30
     }
   },
-  "buildCommand": "python -m cee.build_stockfish_vercel",
+  "buildCommand": "npm ci --prefix web/cve --ignore-scripts --no-audit --no-fund && python web/cve/bundle.py && python -m cee.build_stockfish_vercel",
   "git": { "deploymentEnabled": false }
 }

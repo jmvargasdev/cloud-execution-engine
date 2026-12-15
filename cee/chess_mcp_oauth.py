@@ -140,7 +140,7 @@ class OwnerVerifier:
             return None
 
 
-def app_for(binary: Path, config: OAuthConfig, keys=None):
+def app_for(binary: Path, config: OAuthConfig, keys=None, *, cve_enabled=False):
     allowed = [https_parts(config.resource).netloc, "127.0.0.1:*"]
     mcp = FastMCP(
         "CEE Stockfish", stateless_http=True, json_response=True,
@@ -149,7 +149,8 @@ def app_for(binary: Path, config: OAuthConfig, keys=None):
         token_verifier=OwnerVerifier(config, keys),
         transport_security=TransportSecuritySettings(allowed_hosts=allowed, allowed_origins=[]),
     )
-    build(binary, server=mcp)
+    domain = "https://" + https_parts(config.resource).netloc if cve_enabled else None
+    build(binary, server=mcp, cve_domain=domain)
 
     @mcp.custom_route("/health", methods=["GET"])
     async def health(_: Request):
