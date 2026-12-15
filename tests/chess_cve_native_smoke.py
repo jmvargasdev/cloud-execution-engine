@@ -51,7 +51,7 @@ def main():
             return data
 
         tools={x["name"]:x for x in result("tools/list",{})["tools"]}
-        assert {"cve_board","stockfish_analysis"}==set(tools)
+        assert {"cve_board","stockfish_analysis","cve_evaluate"}==set(tools)
         assert tools["cve_board"]["_meta"]["ui"]["resourceUri"]==RESOURCE
         assert tools["stockfish_analysis"]["_meta"]["openai/widgetAccessible"]
         asset=result("resources/read",{"uri":RESOURCE})["contents"][0]
@@ -74,6 +74,22 @@ def main():
                      dict(format="fen",position=alternative,depth=7,multipv=2)})
         rerun=rerun_payload.get("structuredContent") or json.loads(rerun_payload["content"][0]["text"])
         assert rerun["status"]=="verified_engine" and rerun["positions"][0]["fen"]==alternative
+        assert tools["cve_evaluate"]["_meta"]["ui"]["visibility"]==["app"]
+        args=dict(request_id="esa-1-1",fen=alternative,depth=7,multipv=2)
+        for bearer,status in ((None,401),(token(sub="not-owner"),401),(token(scope=""),403)):
+            r=invoke("tools/call",{"name":"cve_evaluate","arguments":args},bearer)
+            assert r.status_code==status
+            denied+=1
+        response=result("tools/call",{"name":"cve_evaluate","arguments":args})
+        wrapped=response["structuredContent"]
+        assert all(wrapped[k]==v for k,v in args.items())
+        assert wrapped["kind"]=="cve_evaluation" and wrapped["version"]==1
+        assert wrapped["engine_evidence"]["positions"][0]["fen"]==alternative
+        assert wrapped["engine_evidence"]["perspective"]=="white"
+        if len(sys.argv)>2:
+            Path(sys.argv[2]).write_text(json.dumps(wrapped),encoding="utf-8")
+
+
         pure=board("fen",FEN,mode="pure",overlays=[dict(ply=0,source="csr",target="g7",label="Ejemplo")])
         assert not pure["overlays"] and pure["engine_evidence"]["positions"][0]["lines"][0]["pv_san"]==["Qg7#"]
         print(json.dumps({"negative_requests":denied,"authorized_tools":list(tools),"ui_mime":asset["mimeType"],

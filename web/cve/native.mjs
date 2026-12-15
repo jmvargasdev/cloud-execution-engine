@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {App} from '@modelcontextprotocol/ext-apps';
+import {decodeToolResult} from './tool-result.mjs';
+import {EvaluationSession,STOCKFISH_SHA,TOOL} from './esa.mjs';
 import {createTimeline,renderSVG,engineSample,BOARD_CONFIG} from './board.mjs';
 import wK from './pieces/wK.svg';import wQ from './pieces/wQ.svg';import wR from './pieces/wR.svg';import wB from './pieces/wB.svg';import wN from './pieces/wN.svg';import wP from './pieces/wP.svg';
 import bK from './pieces/bK.svg';import bQ from './pieces/bQ.svg';import bR from './pieces/bR.svg';import bB from './pieces/bB.svg';import bN from './pieces/bN.svg';import bP from './pieces/bP.svg';
@@ -16,13 +18,16 @@ for(const [key, id] of [['scale','scale'],['palette','palette'],['frame','frame-
   };
 }
 const modes=new Set(['pure','strategic','hybrid']);
-let game=[], index=0, flipped=false, branch=null, data=null, mode='hybrid', connected=false, pending=false, userRequests=0;
-const cache=new Map();
+let game=[], index=0, flipped=false, branch=null, data=null, mode='hybrid', connected=false;
+const evaluations=new EvaluationSession();
 let moveButtons=[];
 function button(text,action){const b=document.createElement('button');b.textContent=text;b.type='button';b.onclick=action;return b;}
 function current(){return (branch?.frames??game)[branch?.index??index];}
 function evidenceAt(frame){
-  return cache.get(frame.fen)??engineSample(data?.engine_evidence,frame);
+  const initial=data?.engine_evidence;
+  const reply=initial?.binary_sha256===STOCKFISH_SHA&&initial?.depth_requested_cap===data?.depth&&
+    initial?.multipv_requested_cap===data?.multipv?initial:null;
+  return evaluations.lookup({fen:frame.fen,depth:data.depth,multipv:data.multipv})??engineSample(reply,frame);
 }
 function positionMarks(frame, lines){
   const overlays= mode==='pure'||branch?[] :(data?.overlays??[]).filter(x=>x.ply===index&&(x.source==='mcep'||x.source==='csr'));
@@ -45,7 +50,7 @@ function render(){
   $('next').disabled=branch?branch.index===branch.frames.length-1:index===game.length-1;
   $('jump').value=String(index);$('unbranch').hidden=!branch;
   for(let i=0;i<moveButtons.length;i++)moveButtons[i].setAttribute('aria-current',i===index?'step':'false');
-  $('refresh').disabled=!connected||pending||userRequests>=12;
+  $('refresh').disabled=!connected||!!evaluations.pending||evaluations.requests>=12;
   const show=mode!=='strategic';
   $('bar').hidden=!(show&&lines.length);
   $('evaluation').textContent=!show?'Modo estratégico: sin cifras en el tablero.':!lines.length?'Sin evaluación de esta posición.':
@@ -57,16 +62,15 @@ function render(){
   $('sample').textContent=game.length>1?'Muestra inicial: '+(data?.engine_evidence?.positions?.length??0)+' posiciones de '+(game.length-1)+'. Los huecos no se estiman.':'Las diferencias dependen de los límites reales de análisis.';
 }
 function score(v){return v.mateWhite!==null?'Mate '+(v.mateWhite>0?'+':'')+v.mateWhite:(v.cpWhite>=0?'+':'')+(v.cpWhite/100).toFixed(2);}
-function unwrap(result){ if(result?.structuredContent)return result.structuredContent; if(result?.content?.length===1&&result.content[0]?.type==="text"){try{return JSON.parse(result.content[0].text);}catch{return null;}}return result;}
 function ingest(result){
-  const content=unwrap(result);
+  const {payload:content}=decodeToolResult(result);
   if(content?.kind!=='cve_board')return;
   $('status').textContent=' '+content.status;
   if(content.status!=='ready')return;
   try{
     game=createTimeline({format:content.format,position:content.position});
     data=content;mode=modes.has(data.mode)?data.mode:'hybrid';
-    index=0;branch=null;cache.clear();userRequests=0;
+    index=0;branch=null;evaluations.replace();
     if(game.length>1&&data.engine_evidence?.positions?.length){
       const sampled=data.engine_evidence.positions[0]?.ply_before_move;
       if(Number.isInteger(sampled)&&sampled>=0&&sampled<game.length)index=sampled;
@@ -83,19 +87,32 @@ $('next').onclick=()=>{if(branch)branch.index=Math.min(branch.frames.length-1,br
 $('jump').oninput=()=>seek(Number($('jump').value));$('flip').onclick=()=>{flipped=!flipped;render();};
 $('unbranch').onclick=()=>{branch=null;render();};
 $('mode').onchange=()=>{const x=$('mode').value;if(modes.has(x))mode=x;render();};
+const notices={
+  ok:'Stockfish respondió para la posición solicitada',
+  tool_error:'ChatGPT indicó un error en la llamada al motor.',
+  invalid_envelope:'El puente no entregó un resultado MCP legible.',
+  different_request:'El resultado no corresponde a la solicitud activa.',
+  invalid_evidence:'La evidencia no pasa la verificación de posición o variantes.',
+  terminal:'Posición terminal: no requiere evaluación.',
+  busy:'Motor ocupado. Intenta de nuevo en unos segundos.'
+};
 $('refresh').onclick=async()=>{
-  const target=current();if(!target||!connected||pending||userRequests>=12)return;
-  const hit=cache.get(target.fen);if(hit){$('status').textContent='Resultado actual de esta sesión';render();return;}
-  userRequests++;pending=true;render();
-  $('status').textContent='Consultando al motor…';
-  try{
-    const result=await app.callServerTool({name:'stockfish_analysis',arguments:{format:'fen',position:target.fen,depth:data.depth,multipv:data.multipv}});
-    const raw=unwrap(result);
-    const ev=engineSample(raw,target);
-    if(ev){cache.set(target.fen,ev);$('status').textContent='Stockfish respondió para la posición solicitada';}
-    else{$('status').textContent=raw?.status==='terminal'?'Posición terminal: no requiere evaluación.':'Stockfish no entregó una evaluación verificable.';}
-  }catch{$('status').textContent='No se pudo consultar el motor mediante la conexión autenticada.';}
-  finally{pending=false;render();}
+  const target=current();if(!target||!connected||evaluations.pending||evaluations.requests>=12)return;
+  if(evaluations.lookup({fen:target.fen,depth:data.depth,multipv:data.multipv})){
+    $('status').textContent='Resultado actual de esta sesión';render();return;
+  }
+  const ticket=evaluations.begin(target.fen,data.depth,data.multipv);
+  if(!ticket)return;
+  render();$('status').textContent='Consultando al motor…';
+  let answer;
+  try{answer=decodeToolResult(await app.callServerTool({name:TOOL,arguments:ticket}));}
+  catch{answer={code:'tool_error'};}
+  const {code}=evaluations.finish(ticket,answer);
+  if(code==='obsolete')return;
+  const same=current()?.fen===ticket.fen;
+  $('status').textContent=same?(notices[code]??'El motor no devolvió una evaluación verificada.'):
+    'La posición cambió: la respuesta anterior no se muestra en este tablero.';
+  render();
 };
 app.ontoolresult=ingest;
 app.connect().then(()=>{connected=true;if(data){$('status').textContent='Tablero listo · análisis autenticado disponible';render();}})

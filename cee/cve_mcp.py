@@ -1,5 +1,8 @@
 """Opt-in native Chess Visual Engine widget for the existing protected MCP."""
+import json
+import logging
 from pathlib import Path
+from time import perf_counter
 from typing import Annotated, Any, Literal
 
 from mcp.types import ToolAnnotations
@@ -9,6 +12,7 @@ from .chess_bridge import MAX_INPUT
 
 RESOURCE = "ui://cve/board-v0.2.html"
 MIME = "text/html;profile=mcp-app"
+LOG = logging.getLogger("cee.cve.esa")
 Square = Annotated[str, StringConstraints(pattern=r"^[a-h][1-8]$")]
 
 class Overlay(BaseModel):
@@ -32,6 +36,32 @@ def register_cve(server, analyze, domain: str):
                            "openai/widgetDescription":"Interactive local Cburnett board for the user's selected chess evidence."})
     def board_ui() -> str:
         return html
+
+    @server.tool(
+        name="cve_evaluate", title="Actualizar evaluación del tablero",
+        annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False,
+                                    idempotentHint=True, openWorldHint=False),
+        meta={"ui":{"visibility":["app"]},"openai/widgetAccessible":True},
+        structured_output=True,
+    )
+    def cve_evaluate(
+        request_id: Annotated[str, StringConstraints(pattern=r"^esa-[0-9]{1,10}-[0-9]{1,10}$")],
+        fen: Annotated[str, Field(min_length=1, max_length=128)],
+        depth: Annotated[int, Field(ge=1,le=20)],
+        multipv: Annotated[int,Field(ge=1,le=5)],
+    ) -> dict[str, Any]:
+        """Read-only board callback, with an explicit position-bound result."""
+        began=perf_counter()
+        evidence=analyze("fen",fen,depth,multipv,1)
+        positions=evidence.get("positions",[])
+        # Diagnostics deliberately exclude FEN, PGN, tokens and evaluation values.
+        LOG.info("esa %s %s %s",request_id,evidence["status"],
+                 json.dumps(dict(depth=depth,multipv=multipv,
+                 n_lines=len(positions[0]["lines"]) if positions else 0,
+                 duration_ms=round((perf_counter()-began)*1000))))
+        return {"kind":"cve_evaluation","version":1,"request_id":request_id,
+                "fen":fen,"depth":depth,"multipv":multipv,
+                "status":evidence["status"],"engine_evidence":evidence}
 
     @server.tool(
         name="cve_board",
