@@ -26,3 +26,12 @@ for verifying output bytes before reporting their digest. The ledger writes
 state and history atomically. It does not launch processes, authenticate workers,
 store artifact bytes, schedule jobs, or enforce limits across databases. Do not
 assume a temporary runner's disk survives between workflow runs.
+
+## Security Gateway (05.4)
+Backend callers submit only the existing allowlisted benchmark JSON and an
+opaque idempotency token, never credentials. Audit events contain fixed codes
+only. Linux artifact collection accepts only the fixed report filename in an
+already-open trusted job directory; rejects link and non-regular files, and
+bounds reads. The operator must isolate the directory and stop writers before
+verification. The digest is not a content scan. This is not HTTP auth,
+multi-tenant isolation, a process sandbox, a runner, or a private data channel.
