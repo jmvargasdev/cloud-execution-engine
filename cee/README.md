@@ -71,3 +71,20 @@ side-to-move perspective and legal principal variations. The exact opening
 score/PV is an observation, not a portability guarantee. This version is a
 cloud-run prototype, not connected to a workflow, registry dispatch, public
 API or another plugin. The VTracer workflow is unchanged.
+
+## OpenBB Core (05.7)
+This isolated prototype runs a custom World Bank WDI `Fetcher` through a
+pinned OpenBB Core 2.0.0. It uses a fixed, bounded, no-key request; no other
+providers, market feeds, brokerage connections, services, or data exports
+are activated. Verify the [official wheel and SHA](openbb-source.json),
+install it only in a temporary Python 3.12 environment and constrain other
+versions with [the observed inventory](openbb-observed-requirements.txt).
+That inventory is not a transitive SBOM and does not authorize redistribution.
+
+From the repository root, run `timeout 30s python -B -m cee.openbb_smoke`
+and `python -B -m unittest discover -s tests -v` with that interpreter.
+The response records World Bank WDI source, observation year, current USD,
+source update date, retrieval UTC and latency; source and schema failures
+return no rows. The dataset has separate terms; this code does not include
+downloaded data. The prototype does not run inside GitHub Actions or through
+the CEE dispatcher. GDP figures are not trading signals.
