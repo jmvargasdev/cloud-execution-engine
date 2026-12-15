@@ -50,3 +50,24 @@ For the offline audit, run `python -B -m cee.resource_audit` with
 `--repository`, `--visibility`, `--active` and, only with independent evidence,
 `--standard-free-confirmed`. The audit parser uses optional PyYAML (verified
 with 6.0.3); unit tests and policy evaluation need only the standard library.
+
+## Stockfish (05.6)
+This isolated benchmark uses Stockfish 19 and python-chess 1.11.2 (both GPL).
+See [pinned upstream sources and digests](stockfish-source.json); no engine
+binaries or dependencies are redistributed here. Fetch the cited archives on
+Linux x86-64, verify the archive digests, and extract into a temporary
+workspace. Put the verified chess source directory on `PYTHONPATH` (or use
+its pinned package in an isolated environment). Then run from the repo root:
+
+```sh
+timeout 30s python -B -m cee.stockfish_smoke --binary "$STOCKFISH_BIN" \
+  --binary-sha256 0f83d24cc46d2c66c60f16001af5444873bc112b7d028594513426894c12da19
+python -B -m unittest discover -s tests -v
+```
+
+Inputs are the two fixed positions embedded in the code and a negative
+missing-kings fixture. The result stores UCI identity, score from the
+side-to-move perspective and legal principal variations. The exact opening
+score/PV is an observation, not a portability guarantee. This version is a
+cloud-run prototype, not connected to a workflow, registry dispatch, public
+API or another plugin. The VTracer workflow is unchanged.
