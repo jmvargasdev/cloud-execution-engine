@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "registry_version": "0.1.0",
+  "engines": [
+    {
+      "id": "vtracer",
+      "version": "0.6.15",
+      "license": "MIT",
+      "license_url": "https://github.com/visioncortex/vtracer/blob/master/LICENSE",
+      "source_url": "https://pypi.org/project/vtracer/0.6.15/",
+      "dependencies_file": "requirements.txt",
+      "command": ["python", "benchmark.py"],
+      "limits": {"timeout_seconds": 600, "max_active_jobs": 1, "artifact_retention_days": 3},
+      "fixtures": [{"id": "skimage-coffee", "kind": "public", "source_url": "https://scikit-image.org/docs/0.25.x/api/skimage.data.html#skimage.data.coffee"}],
+      "status": "benchmark_only"
+    }
+  ]
+}
