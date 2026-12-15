@@ -1,0 +1,6 @@
+{"version":"0.9.0.post1","license":"LGPL-3.0-or-later",
+ "package":"https://pypi.org/project/ifcopenshell/0.9.0.post1/",
+ "source":"https://github.com/IfcOpenShell/IfcOpenShell",
+ "wheel":"https://files.pythonhosted.org/packages/2d/fb/db3a8a84905d455e4da0cbbe1e79044662a84d308341fc3d23fa72b324ce/ifcopenshell-0.9.0.post1-py312-none-manylinux_2_31_x86_64.whl",
+ "sha256":"39fb69217fca787264ada575e10b46b2c038c96f85810bc5275b6b505fa91f7e",
+ "validator_extra":"pytest==8.4.2 for EXPRESS rule execution"}
