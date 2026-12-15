@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "functions": {
+    "app.py": {
+      "includeFiles": "{_engine/stockfish,cee/stockfish-source.json}",
+      "maxDuration": 30
+    }
+  },
+  "buildCommand": "python -m cee.build_stockfish_vercel",
+  "git": { "deploymentEnabled": false }
+}
