@@ -121,3 +121,13 @@ the Python verifier inspects PNG dimensions and the GLB header/object inventory.
 Each Blender subprocess is capped at 45 seconds. No incoming scene, user
 artwork, plugin or add-on is used. This tests a narrow export path, not
 interoperability with all renderers, AIE production or public dispatch.
+
+## QuantLib (part of 05.10)
+Verify the Linux x86-64 [QuantLib 1.44 wheel and license](quantlib-source.json)
+and install in a temporary Python 3.12 environment. Run
+`python -B -m cee.quantlib_smoke` and
+`python -B -m unittest discover -s tests -v`. Compare a zero coupon, European
+option values, call delta and put–call parity to separate stdlib analytic
+formulas. Reject invalid synthetic inputs. No quotes, market data,
+recommendations, trading, subprocess dispatch or third-party project changes.
+This is one engine in 05.10, not closure of the family.

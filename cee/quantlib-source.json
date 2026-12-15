@@ -1,0 +1,5 @@
+{"version":"1.44","license":"BSD-3-Clause","project":"https://www.quantlib.org/",
+ "license_source":"https://www.quantlib.org/license.shtml",
+ "distribution":"https://pypi.org/project/QuantLib/1.44/",
+ "wheel":"https://files.pythonhosted.org/packages/9e/da/453ecc1c2397b6a72d569485a182513d74fac9027122b2095117900ea204/quantlib-1.44-cp39-abi3-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+ "sha256":"60394d8c7f39a9c84a96da509c099e5f84fee50bf6b660fcf9515703fa4abb9b"}
