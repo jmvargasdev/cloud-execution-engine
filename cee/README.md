@@ -35,3 +35,18 @@ already-open trusted job directory; rejects link and non-regular files, and
 bounds reads. The operator must isolate the directory and stop writers before
 verification. The digest is not a content scan. This is not HTTP auth,
 multi-tenant isolation, a process sandbox, a runner, or a private data channel.
+
+## Resource Controller (05.5)
+`cee.resources.preflight` checks the parsed, complete workflow inventory
+against the reviewed Linux benchmark: a public repository, standard runner
+with independently confirmed no-cost usage, one shared concurrency group,
+one job, at most ten minutes, three-day artifact retention, and no GitHub cron.
+An unknown billing or run status is a denial. The caller must obtain current
+metadata right before dispatch; the check itself does not dispatch or lock
+anything. GitHub enforces concurrency, timeout and retention for the existing
+workflow. No custom runner, changed triggers or new Actions workflow is
+included. Future workflows require a reviewed update of this policy.
+For the offline audit, run `python -B -m cee.resource_audit` with
+`--repository`, `--visibility`, `--active` and, only with independent evidence,
+`--standard-free-confirmed`. The audit parser uses optional PyYAML (verified
+with 6.0.3); unit tests and policy evaluation need only the standard library.
