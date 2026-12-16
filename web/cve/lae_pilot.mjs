@@ -15,7 +15,7 @@ import bK from './pieces/bK.svg';import bQ from './pieces/bQ.svg';import bR from
 import bB from './pieces/bB.svg';import bN from './pieces/bN.svg';import bP from './pieces/bP.svg';
 const assets={wK,wQ,wR,wB,wN,wP,bK,bQ,bR,bB,bN,bP};
 const $=n=>document.getElementById(n);
-const app=new App({name:'CVE LAE Pilot',version:'1.0.0-rc.2'},{});
+const app=new App({name:'CVE LAE Pilot',version:'1.0.0-rc.3'},{});
 const evas=new EvaluationSession();
 let pg=parsePgn('*'), data=null, connected=false, flipped=false, session=0, view=0, calls=0, flight=false, notice='';
 const game=pg.study,hidden=new Set();
@@ -53,6 +53,11 @@ function show(){
  $('remote').disabled=!data||!connected||flight||calls>=12||$('mode').value==='strategic';
  $('request-state').textContent=flight?'Calculando…':calls+' de 12 consultas manuales';
  showMoves(pg,n.id);
+ const nav=showMoves.navigation(n.id);
+ for(const [id,command] of [['restore','start'],['previous','previous'],['next','next'],['end','end']]){
+  $(id).disabled=nav[command]===n.id;
+ }
+ $('position-count').textContent=nav.index+' / '+nav.total+' medias jugadas';
  $('candidate-actions').replaceChildren(...shown.map(l=>{
   const row=document.createElement('div'),check=document.createElement('input'),title=document.createElement('label');
   check.type='checkbox';check.id='pv-'+l.rank;check.checked=!hidden.has(l.rank);
@@ -71,7 +76,23 @@ const initialPaths=new Map();
 function change(node){view++;notice='';control.reset();show();}
 function install(doc){Object.assign(game,doc.study);doc.study=game;pg=doc;change(game.current());}
 const control=mountInput({target:$('hit'),game,promotion:$('promotion'),notice:$('notice'),onChange:n=>{recordMove(pg,n);change(n);}});
-$('undo').onclick=()=>change(game.undo());$('redo').onclick=()=>change(game.redo());$('restore').onclick=()=>change(game.restore());
+$('undo').onclick=()=>change(game.undo());$('redo').onclick=()=>change(game.redo());
+function navigate(command){
+ const id=game.current().id, destination=showMoves.navigation(id)[command];
+ if(destination!==undefined&&destination!==id)change(game.go(destination));
+}
+for(const [id,command] of [['restore','start'],['previous','previous'],['next','next'],['end','end']]){
+ $(id).onclick=()=>navigate(command);
+}
+$('surface').addEventListener('pointerdown',e=>{
+ if(e.isPrimary&&e.button===0)$('surface').focus({preventScroll:true});
+});
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+ if(e.target.closest?.('input,textarea,select,[contenteditable],#promotion'))return;
+ const command={ArrowLeft:'previous',ArrowRight:'next',Home:'start',End:'end'}[e.key];
+ if(command){e.preventDefault();navigate(command);}
+});
 $('flip').onclick=()=>{flipped=!flipped;control.orientation(flipped);show();};
 $('multipv').onchange=()=>change(game.current());
 $('show-arrows').onchange=show;$('mode').onchange=show;
@@ -108,7 +129,28 @@ function incoming(r){
  }catch(ex){$('status').textContent='El piloto no pudo abrir la posición: '+ex.message;}
 }
 app.ontoolresult=incoming;
-app.connect().then(()=>{connected=true;show();}).catch(()=>{$('status').textContent='Puente MCP no disponible';});
+let displayMode='inline',availableModes=[],displayBusy=false;
+function updateDisplay(ctx={}){
+ if(ctx.displayMode)displayMode=ctx.displayMode;
+ if(Array.isArray(ctx.availableDisplayModes))availableModes=ctx.availableDisplayModes;
+ const opposite=displayMode==='fullscreen'?'inline':'fullscreen';
+ $('expand').hidden=!availableModes.includes(opposite);
+ $('expand').disabled=displayBusy;
+ $('expand').textContent=displayMode==='fullscreen'?'Volver':'Ampliar';
+}
+app.onhostcontextchanged=updateDisplay;
+$('expand').onclick=async()=>{
+ const mode=displayMode==='fullscreen'?'inline':'fullscreen';
+ if(displayBusy||!availableModes.includes(mode))return;
+ displayBusy=true;updateDisplay();
+ const msg=$('display-message');msg.hidden=true;
+ try{
+  const result=await app.requestDisplayMode({mode});updateDisplay({displayMode:result.mode});
+  if(result.mode!==mode){msg.textContent='El anfitrión no permite ese tamaño.';msg.hidden=false;}
+ }catch{msg.textContent='No se pudo cambiar el tamaño de la vista.';msg.hidden=false;}
+ finally{displayBusy=false;updateDisplay();}
+};
+app.connect().then(()=>{connected=true;updateDisplay(app.getHostContext());show();}).catch(()=>{$('status').textContent='Puente MCP no disponible';});
 $('probe').onclick=async()=>{
  const parts=[];
  const bytes=Uint8Array.from([0,97,115,109,1,0,0,0]);
