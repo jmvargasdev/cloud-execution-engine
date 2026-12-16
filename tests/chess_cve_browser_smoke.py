@@ -85,6 +85,7 @@ def run(binary, browser_path, evidence):
                 page.goto("http://app.test/")
                 f=page.frame_locator("iframe")
                 expect(f.locator("#widget")).to_be_visible()
+                expect(f.locator("#release-id")).to_have_text("ESA v1.0.1-RC1")
                 expect(f.locator("#board svg use")).to_have_count(32)
                 expect(f.locator("#scale")).to_have_value("balanced")
                 expect(f.locator("#palette")).to_have_value("lichess")

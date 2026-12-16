@@ -8,7 +8,7 @@ import wK from './pieces/wK.svg';import wQ from './pieces/wQ.svg';import wR from
 import bK from './pieces/bK.svg';import bQ from './pieces/bQ.svg';import bR from './pieces/bR.svg';import bB from './pieces/bB.svg';import bN from './pieces/bN.svg';import bP from './pieces/bP.svg';
 const assets={wK,wQ,wR,wB,wN,wP,bK,bQ,bR,bB,bN,bP};
 const $=id=>document.getElementById(id);
-const app=new App({name:'Chess Visual Engine',version:'0.2.0'},{});
+const app=new App({name:'Chess Visual Engine',version:'1.0.1-rc.1'},{});
 const visual={scale:'balanced',palette:'lichess',frame:'minimal'};
 for(const [key, id] of [['scale','scale'],['palette','palette'],['frame','frame-style']]){
   $(id).value=visual[key];
@@ -17,6 +17,7 @@ for(const [key, id] of [['scale','scale'],['palette','palette'],['frame','frame-
     if(Object.hasOwn(BOARD_CONFIG[key],choice)){visual[key]=choice;render();}
   };
 }
+$('release-id').textContent='ESA v1.0.1-RC1';
 const modes=new Set(['pure','strategic','hybrid']);
 let game=[], index=0, flipped=false, branch=null, data=null, mode='hybrid', connected=false;
 const evaluations=new EvaluationSession();

@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from .chess_bridge import MAX_INPUT
 
-RESOURCE = "ui://cve/board-v0.2.html"
+RESOURCE = "ui://cve/board-esa-v1.0.1-rc1.html"
 MIME = "text/html;profile=mcp-app"
 LOG = logging.getLogger("cee.cve.esa")
 Square = Annotated[str, StringConstraints(pattern=r"^[a-h][1-8]$")]

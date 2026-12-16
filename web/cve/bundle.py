@@ -16,3 +16,6 @@ page = page.replace("</body>", "<details><summary>Código y licencias</summary>"
 assert len(page.encode()) <= 720_000
 (d.parent.parent/"cee/cve_widget.html").write_text(page,encoding="utf-8")
 print("CVE wrapper bytes:",len(page.encode()))
+
+from hashlib import sha256
+print("CVE published bundle SHA-256:",sha256(page.encode("utf-8")).hexdigest())
