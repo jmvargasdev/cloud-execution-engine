@@ -91,20 +91,20 @@ def register_cve(server, analyze, domain: str):
                 "depth":depth,"multipv":multipv,"mode":mode,"engine_evidence":data,
                 "overlays":[] if mode=="pure" else [item.model_dump() for item in (overlays or [])]}
 
-    pilot_resource = "ui://cve/board-lae-v1.0.0-pilot-rc1.html"
+    pilot_resource = "ui://cve/board-lae-v1.0.0-pilot-rc2.html"
     pilot_html = (Path(__file__).parent / "lae_widget.html").read_text(encoding="utf-8")
     if not (0 < len(pilot_html.encode()) <= 950_000):
         raise ValueError("lae_widget_invalid_size")
 
-    @server.resource(pilot_resource, mime_type=MIME, name="CVE LAE PILOTO RC1",
+    @server.resource(pilot_resource, mime_type=MIME, name="CVE LAE RC2 · Navegación SAN",
                      meta={"ui":{"domain":domain,"prefersBorder":True,
                                  "csp":{"connectDomains":[],"resourceDomains":[]}},
                            "openai/widgetDomain":domain,
-                           "openai/widgetDescription":"Opt-in temporary chess widget for a private reversible trial."})
+                           "openai/widgetDescription":"Opt-in chess widget with individual SAN navigation."})
     def lae_ui() -> str:
         return pilot_html
 
-    @server.tool(name="cve_board_lae_pilot", title="Abrir LAE PILOTO RC1",
+    @server.tool(name="cve_board_lae_pilot", title="Abrir LAE RC2",
                  annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False,
                                              idempotentHint=True, openWorldHint=False),
                  meta={"ui":{"resourceUri":pilot_resource,"visibility":["model","app"]},
@@ -118,5 +118,5 @@ def register_cve(server, analyze, domain: str):
         mode: Literal["pure","strategic","hybrid"] = "hybrid",
         overlays: Annotated[list[Overlay] | None,Field(max_length=32)] = None,
     ) -> dict[str, Any]:
-        """Only use if the owner explicitly requests the temporary LAE pilot; ordinary chess uses cve_board."""
+        """Only use if the owner explicitly requests the opt-in LAE board; ordinary chess uses cve_board."""
         return cve_board(format,position,depth,multipv,mode,overlays)

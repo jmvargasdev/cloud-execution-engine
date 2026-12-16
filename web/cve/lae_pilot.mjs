@@ -8,16 +8,18 @@ import {StudyTree} from './lae.mjs';
 import {parsePgn,exportPgn,recordMove} from './pgn.mjs';
 import {mountInput} from './input.mjs';
 import {candidates,drawArrows} from './arrows.mjs';
+import {mountMoveList} from './move-list.mjs';
 import wK from './pieces/wK.svg';import wQ from './pieces/wQ.svg';import wR from './pieces/wR.svg';
 import wB from './pieces/wB.svg';import wN from './pieces/wN.svg';import wP from './pieces/wP.svg';
 import bK from './pieces/bK.svg';import bQ from './pieces/bQ.svg';import bR from './pieces/bR.svg';
 import bB from './pieces/bB.svg';import bN from './pieces/bN.svg';import bP from './pieces/bP.svg';
 const assets={wK,wQ,wR,wB,wN,wP,bK,bQ,bR,bB,bN,bP};
 const $=n=>document.getElementById(n);
-const app=new App({name:'CVE LAE Pilot',version:'1.0.0-rc.1'},{});
+const app=new App({name:'CVE LAE Pilot',version:'1.0.0-rc.2'},{});
 const evas=new EvaluationSession();
 let pg=parsePgn('*'), data=null, connected=false, flipped=false, session=0, view=0, calls=0, flight=false, notice='';
 const game=pg.study,hidden=new Set();
+const showMoves=mountMoveList({body:$('move-rows'),scroller:$('move-scroll'),chooser:$('move-line'),initial:$('restore'),onSelect:id=>change(game.go(id))});
 const visual={scale:'balanced',palette:'lichess',frame:'minimal'};
 const depth=()=>data?.depth??8, pv=()=>Number($('multipv').value);
 function strictSample(){
@@ -30,7 +32,7 @@ function show(){
  const n=game.current();
  const strategic=$('mode').value==='pure'?[]:(data?.overlays??[]).filter(x=>x.ply===n.moves.length&&initialPaths.get(n.moves.length)===n.fen&&['mcep','csr'].includes(x.source));
  $('board').innerHTML=renderSVG(n.fen,assets,{...visual,flipped,marks:strategic.map(m=>({source:m.source,from:m.origin,to:m.target}))});
- $('fen').textContent=n.fen;$('path').textContent=n.moves.join(' ');
+ $('fen').textContent=n.fen;
  $('marks').textContent=strategic.map(x=>x.source.toUpperCase()+': '+x.label).join(' · ');
  const evidence=strictSample();const best=evidence?.lines[0];
  const lines=evidence?.lines??[];
@@ -50,13 +52,13 @@ function show(){
  else $('eval-bar').removeAttribute('value');
  $('remote').disabled=!data||!connected||flight||calls>=12||$('mode').value==='strategic';
  $('request-state').textContent=flight?'Calculando…':calls+' de 12 consultas manuales';
- $('branches').replaceChildren(...[...game.nodes.values()].map(v=>button(v.moves.join(' ')||'Inicio',()=>change(game.go(v.id)))));
+ showMoves(pg,n.id);
  $('candidate-actions').replaceChildren(...shown.map(l=>{
   const row=document.createElement('div'),check=document.createElement('input'),title=document.createElement('label');
   check.type='checkbox';check.id='pv-'+l.rank;check.checked=!hidden.has(l.rank);
   title.htmlFor=check.id;title.textContent='Flecha '+l.rank;
   check.onchange=()=>{if(check.checked)hidden.delete(l.rank);else hidden.add(l.rank);drawArrows($('arrows-svg'),$('show-arrows').checked?shown:[],{flipped,hidden});};
-  row.append(check,title,button('Explorar '+l.rank+' · '+l.move,()=>{
+  row.append(check,title,button('Explorar '+l.rank+' · '+new Chess(n.fen).move({from:l.move.slice(0,2),to:l.move.slice(2,4),...(l.move[4]?{promotion:l.move[4]}:{})}).san,()=>{
    let first=null;for(const move of l.pv){const node=game.play(move);recordMove(pg,node);first??=node.id;}
    if(first!==null)change(game.go(first));
   }));
