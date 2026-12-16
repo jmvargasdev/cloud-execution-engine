@@ -1,0 +1,22 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CVE LAE PILOTO RC1 · ensayo temporal</title><style>:root{font:14px/1.4 system-ui;color-scheme:light dark}body{margin:0;padding:10px}main{max-width:640px;margin:auto}
+h1{font-size:1rem;margin:0 0 .4em}
+[hidden]{display:none!important}
+#surface{max-width:488px;width:100%;position:relative;aspect-ratio:1}
+#board{container-type:inline-size}#board svg{display:block;width:100%;height:auto;border-radius:6px}
+@container(max-width:420px){#board .cve-coordinate{font-size:18px;font-weight:650}}
+#hit{position:absolute;inset:4.0983606557%;display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));touch-action:none;user-select:none}
+.board-hit{display:block;min-width:0;min-height:0;border:0;background:transparent;margin:0;padding:0;border-radius:0}
+.board-hit[aria-pressed=true]{box-shadow:inset 0 0 0 3px #2359a0}
+.board-hit:focus-visible{outline:3px solid #2359a0;outline-offset:-3px}
+.drag-piece{position:fixed;aspect-ratio:1;transform:translate(-50%,-50%);opacity:.85;pointer-events:none;z-index:10}
+#fen{overflow-wrap:anywhere}nav button,#promotion button{min-height:44px;margin:.15em}
+
+#pgn-box{display:block;width:100%;box-sizing:border-box;font-family:monospace}fieldset{margin-top:1rem;min-width:0}
+
+#arrows-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#candidate-actions button{min-height:44px;margin:.2em}
+</style>
+<main><h1>LAE PILOTO RC1 · ensayo temporal</h1><div id="surface"><div id="board"></div><svg id="arrows-svg" viewBox="0 0 488 488" aria-hidden="true"></svg><div id="hit" aria-label="Casillas interactivas"></div></div>
+<div id="promotion" role="group" aria-label="Elegir pieza de promoción" hidden></div>
+<fieldset><legend>Estilo y modo</legend><label>Escala <select id="visual-scale"><option value="legacy">89,29%</option><option value="balanced" selected>95%</option><option value="full">100%</option></select></label> <label>Paleta <select id="visual-palette"><option value="lichess">Lichess</option><option value="cve">CVE</option></select></label> <label>Marco <select id="visual-frame"><option value="minimal">Minimalista</option><option value="classic">Clásico</option></select></label> <label>Modo <select id="mode"><option value="hybrid">Híbrido</option><option value="pure">Motor</option><option value="strategic">Estratégico</option></select></label></fieldset><p id="notice" aria-live="polite"></p><nav aria-label="Historial"><button id="undo">Deshacer</button><button id="redo">Rehacer</button><button id="restore">Inicio</button><button id="flip">Invertir</button></nav><p id="branches"></p><p id="path"></p><code id="fen"></code>
+<button id="remote" type="button" disabled>Analizar esta posición</button><p id="request-state"></p><p id="marks"></p><p id="status" aria-live="polite"></p><progress id="eval-bar" max="100" hidden aria-label="Ventaja de blancas"></progress><p id="pv"></p><fieldset><legend>Variantes de Stockfish</legend><label><input id="show-arrows" type="checkbox" checked> Mostrar flechas</label> <label>MultiPV <select id="multipv"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label><div id="candidate-actions"></div></fieldset></main><fieldset><legend>Partida PGN</legend><label for="pgn-box">Pega una partida o revisa la exportación</label><textarea id="pgn-box" rows="6" maxlength="200000"></textarea><button type="button" id="pgn-import">Importar al tablero</button><button type="button" id="pgn-export">Exportar estudio</button><button type="button" id="pgn-save">Descargar copia de estudio</button><button type="button" id="pgn-original">Descargar PGN original</button><p id="pgn-message" role="status"></p></fieldset><button id="probe" type="button">Comprobar Worker y WASM</button><p id="probe-result"></p><script>/*__BUNDLE__*/</script></body></html>
