@@ -25,7 +25,7 @@ export function mountMoveList({body,scroller,chooser,initial,onSelect}){
   lineIndex=next;
   onSelect(line.entries[line.offset]?.id??0);
  };
- return function render(doc,id){
+ function render(doc,id){
   const fresh=doc!==oldDoc,changed=fresh||size!==doc.study.nodes.size;
   if(changed){
    if(fresh){lineIndex=0;previous=-1;}
@@ -76,5 +76,15 @@ export function mountMoveList({body,scroller,chooser,initial,onSelect}){
    else if(row.bottom>area.bottom)scroller.scrollTop+=row.bottom-area.bottom;
   }
   previous=id;
+ }
+ // Navigation is over the selected visible line (which includes its mainline prefix),
+ // not StudyTree.redos, which is intentionally cleared by direct node selection.
+ render.navigation=id=>{
+  const ids=[0,...(lines[lineIndex]?.entries??[]).map(e=>e.id)];
+  const i=ids.indexOf(id);
+  if(i<0)return {start:id,previous:id,next:id,end:id,index:0,total:0};
+  return {start:ids[0],previous:ids[Math.max(0,i-1)],next:ids[Math.min(ids.length-1,i+1)],
+   end:ids[ids.length-1],index:i,total:ids.length-1};
  };
+ return render;
 }
