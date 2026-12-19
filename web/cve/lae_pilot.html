@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CVE LAE RC3 · Navegación</title><style>:root{font:14px/1.4 system-ui;color-scheme:light dark}body{margin:0;padding:10px}main{max-width:1040px;margin:auto;min-width:0}*{box-sizing:border-box}
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CVE LAE RC3 · SCE 1.0</title><style>:root{font:14px/1.4 system-ui;color-scheme:light dark}body{margin:0;padding:10px}main{max-width:1040px;margin:auto;min-width:0}*{box-sizing:border-box}
 h1{font-size:1rem;margin:0}#widget-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:.5em}#expand{min-height:32px;border-radius:5px;border:1px solid #868686;padding:4px 10px}
 [hidden]{display:none!important}
 #study-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
@@ -17,6 +17,14 @@ h1{font-size:1rem;margin:0}#widget-header{display:flex;align-items:center;justif
 #move-line{width:100%}
 #notice{margin:.3em 0;overflow-wrap:anywhere}
 #analysis-settings{margin-top:.6em}
+#sce-panel{margin:.35em 0 .55em;border:1px solid #868686;border-radius:6px;padding:10px;min-width:0}
+#sce-panel h2{font-size:.86rem;margin:0 0 .3em}
+#sce-title{font-weight:650;margin:.2em 0}
+#sce-text{margin:.3em 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:clamp(120px,27vh,250px);overflow:auto}
+#sce-source{font-size:.74rem;opacity:.75;margin:.3em 0 0}
+#engine-panel{min-width:0;overflow-wrap:anywhere;margin-top:.4em}
+#pv p{margin:.35em 0;font-size:.82rem}
+#engine-panel fieldset{margin-top:.4em}
 @media(min-width:560px){
  #study-layout{grid-template-columns:minmax(0,1.45fr) minmax(208px,1fr)}
 }
@@ -48,7 +56,7 @@ h1{font-size:1rem;margin:0}#widget-header{display:flex;align-items:center;justif
 @media(min-width:560px){#move-scroll{max-height:clamp(250px,48vh,420px)}}
 @media(pointer:coarse){#move-rows button,#move-line{min-height:44px}}
 </style>
-<main><header id="widget-header"><h1>LAE RC3 · Navegación</h1><button id="expand" type="button" hidden>Ampliar</button></header><p id="display-message" role="status" hidden></p>
+<main><header id="widget-header"><h1>LAE RC3 · SCE 1.0</h1><button id="expand" type="button" hidden>Ampliar</button></header><p id="display-message" role="status" hidden></p>
 <div id="study-layout">
 <section id="board-pane" aria-label="Tablero"><div id="surface" tabindex="0" aria-label="Tablero de ajedrez"><div id="board"></div><svg id="arrows-svg" viewBox="0 0 488 488" aria-hidden="true"></svg><div id="hit" aria-label="Casillas interactivas"></div></div>
 <div id="promotion" role="group" aria-label="Elegir pieza de promoción" hidden></div>
@@ -63,8 +71,8 @@ h1{font-size:1rem;margin:0}#widget-header{display:flex;align-items:center;justif
 </nav>
 <p id="history-hint">← anterior · → siguiente · Inicio / Fin</p>
 <p id="position-count" aria-live="polite"></p>
-<div id="move-scroll"><table aria-label="Jugadas en notación SAN"><thead><tr><th scope="col">N.º</th><th scope="col">Blancas</th><th scope="col">Negras</th></tr></thead><tbody id="move-rows"></tbody></table></div></section></div>
+<section id="sce-panel" aria-label="Comentario estratégico de la jugada" hidden><h2>Comentario estratégico</h2><div aria-live="polite" aria-atomic="true"><p id="sce-title"></p><p id="sce-text"></p></div><p id="sce-source">SCE · comentario recibido en PGN, separado de Stockfish</p></section><div id="move-scroll"><table aria-label="Jugadas en notación SAN"><thead><tr><th scope="col">N.º</th><th scope="col">Blancas</th><th scope="col">Negras</th></tr></thead><tbody id="move-rows"></tbody></table></div><section id="engine-panel" aria-label="Evaluación y variantes"><button id="remote" type="button" disabled>Analizar esta posición</button><p id="request-state"></p><p id="marks"></p><p id="status" aria-live="polite"></p><progress id="eval-bar" max="100" hidden aria-label="Ventaja de blancas"></progress><div id="pv"></div><fieldset><legend>Variantes de Stockfish</legend><label><input id="show-arrows" type="checkbox" checked> Mostrar flechas</label> <label>MultiPV <select id="multipv"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label><div id="candidate-actions"></div></fieldset></section></section></div>
 <details id="analysis-settings"><summary>Estilo y edición</summary><fieldset><legend>Estilo y modo</legend><label>Escala <select id="visual-scale"><option value="legacy">89,29%</option><option value="balanced" selected>95%</option><option value="full">100%</option></select></label> <label>Paleta <select id="visual-palette"><option value="lichess">Lichess</option><option value="cve">CVE</option></select></label> <label>Marco <select id="visual-frame"><option value="minimal">Minimalista</option><option value="classic">Clásico</option></select></label> <label>Modo <select id="mode"><option value="hybrid">Híbrido</option><option value="pure">Motor</option><option value="strategic">Estratégico</option></select></label></fieldset>
 <nav aria-label="Edición de variantes"><button id="undo" type="button">Deshacer</button><button id="redo" type="button">Rehacer</button><button id="flip" type="button">Invertir</button></nav></details>
 <details><summary>Posición FEN</summary><code id="fen"></code></details>
-<button id="remote" type="button" disabled>Analizar esta posición</button><p id="request-state"></p><p id="marks"></p><p id="status" aria-live="polite"></p><progress id="eval-bar" max="100" hidden aria-label="Ventaja de blancas"></progress><p id="pv"></p><fieldset><legend>Variantes de Stockfish</legend><label><input id="show-arrows" type="checkbox" checked> Mostrar flechas</label> <label>MultiPV <select id="multipv"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label><div id="candidate-actions"></div></fieldset><fieldset><legend>Partida PGN</legend><label for="pgn-box">Pega una partida o revisa la exportación</label><textarea id="pgn-box" rows="6" maxlength="200000"></textarea><button type="button" id="pgn-import">Importar al tablero</button><button type="button" id="pgn-export">Exportar estudio</button><button type="button" id="pgn-save">Descargar copia de estudio</button><button type="button" id="pgn-original">Descargar PGN original</button><p id="pgn-message" role="status"></p></fieldset><button id="probe" type="button">Comprobar Worker y WASM</button><p id="probe-result"></p></main><script>/*__BUNDLE__*/</script></body></html>
+<fieldset><legend>Partida PGN</legend><label for="pgn-box">Pega una partida o revisa la exportación</label><textarea id="pgn-box" rows="6" maxlength="200000"></textarea><button type="button" id="pgn-import">Importar al tablero</button><button type="button" id="pgn-export">Exportar estudio</button><button type="button" id="pgn-save">Descargar copia de estudio</button><button type="button" id="pgn-original">Descargar PGN original</button><p id="pgn-message" role="status"></p></fieldset><button id="probe" type="button">Comprobar Worker y WASM</button><p id="probe-result"></p></main><script>/*__BUNDLE__*/</script></body></html>

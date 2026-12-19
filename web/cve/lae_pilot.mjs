@@ -9,16 +9,18 @@ import {parsePgn,exportPgn,recordMove} from './pgn.mjs';
 import {mountInput} from './input.mjs';
 import {candidates,drawArrows} from './arrows.mjs';
 import {mountMoveList} from './move-list.mjs';
+import {commentaryIndex,renderCommentary} from './sce.mjs';
 import wK from './pieces/wK.svg';import wQ from './pieces/wQ.svg';import wR from './pieces/wR.svg';
 import wB from './pieces/wB.svg';import wN from './pieces/wN.svg';import wP from './pieces/wP.svg';
 import bK from './pieces/bK.svg';import bQ from './pieces/bQ.svg';import bR from './pieces/bR.svg';
 import bB from './pieces/bB.svg';import bN from './pieces/bN.svg';import bP from './pieces/bP.svg';
 const assets={wK,wQ,wR,wB,wN,wP,bK,bQ,bR,bB,bN,bP};
 const $=n=>document.getElementById(n);
-const app=new App({name:'CVE LAE Pilot',version:'1.0.0-rc.3'},{});
+const app=new App({name:'CVE LAE Pilot',version:'1.0.0-sce.1'},{});
 const evas=new EvaluationSession();
 let pg=parsePgn('*'), data=null, connected=false, flipped=false, session=0, view=0, calls=0, flight=false, notice='';
 const game=pg.study,hidden=new Set();
+let commentary=commentaryIndex(pg);
 const showMoves=mountMoveList({body:$('move-rows'),scroller:$('move-scroll'),chooser:$('move-line'),initial:$('restore'),onSelect:id=>change(game.go(id))});
 const visual={scale:'balanced',palette:'lichess',frame:'minimal'};
 const depth=()=>data?.depth??8, pv=()=>Number($('multipv').value);
@@ -30,6 +32,7 @@ function strictSample(){
 }
 function show(){
  const n=game.current();
+ renderCommentary({title:$('sce-title'),body:$('sce-text'),panel:$('sce-panel')},commentary,n,$('mode').value);
  const strategic=$('mode').value==='pure'?[]:(data?.overlays??[]).filter(x=>x.ply===n.moves.length&&initialPaths.get(n.moves.length)===n.fen&&['mcep','csr'].includes(x.source));
  $('board').innerHTML=renderSVG(n.fen,assets,{...visual,flipped,marks:strategic.map(m=>({source:m.source,from:m.origin,to:m.target}))});
  $('fen').textContent=n.fen;
@@ -47,6 +50,7 @@ function show(){
  const shown=sameDepth?candidates({status:'verified_remote',provider:'stockfish19-cee',perspective:'white',generation:view,nodeId:n.id,fen:n.fen,depth:best?.depth,multipv:pv(),lines:normalized},{...n,generation:view},{status:'verified_remote',provider:'stockfish19-cee'}):[];
  drawArrows($('arrows-svg'),$('show-arrows').checked?shown:[],{flipped,hidden});
  $('status').textContent=!data?'Esperando carga del piloto':$('mode').value==='strategic'?'Modo estratégico: sin evaluación':best?'Stockfish 19 remoto · profundidad '+best.depth+' · '+score(best):notice||'Sin evaluación para esta posición';
+ $('pv').replaceChildren(...lines.map((line,i)=>{const p=document.createElement('p');p.textContent='PV '+(i+1)+' · '+score(line)+' · profundidad '+line.depth+' · '+line.pv.slice(1).map(m=>m.san).join(' ');return p;}));
  $('eval-bar').hidden=!best;
  if(best)$('eval-bar').value=best.mateWhite!==null?(best.mateWhite>0?100:0):50+50*Math.tanh(best.cpWhite/460);
  else $('eval-bar').removeAttribute('value');
@@ -74,7 +78,7 @@ function button(name,fn){const b=document.createElement('button');b.type='button
 function score(v){return v.mateWhite!==null?'Mate '+v.mateWhite:((v.cpWhite>=0?'+':'')+(v.cpWhite/100).toFixed(2)+' para blancas');}
 const initialPaths=new Map();
 function change(node){view++;notice='';control.reset();show();}
-function install(doc){Object.assign(game,doc.study);doc.study=game;pg=doc;change(game.current());}
+function install(doc){Object.assign(game,doc.study);doc.study=game;pg=doc;commentary=commentaryIndex(doc);change(game.current());}
 const control=mountInput({target:$('hit'),game,promotion:$('promotion'),notice:$('notice'),onChange:n=>{recordMove(pg,n);change(n);}});
 $('undo').onclick=()=>change(game.undo());$('redo').onclick=()=>change(game.redo());
 function navigate(command){
@@ -163,3 +167,4 @@ $('probe').onclick=async()=>{
  $('probe-result').textContent=parts.join(' · ')+' (sonda mínima, no ejecuta Stockfish local)';
 };
 show();
+
