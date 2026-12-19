@@ -25,7 +25,7 @@ addEventListener('message',({source,data:m})=>{
 </script>""".replace('params:PAYLOAD','params:'+json.dumps({'structuredContent':payload}).replace('<','\\u003c'))
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=os.getenv('CVE_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
- for width in (400,750,1000):
+ for width in (300,360,400,560,750,1000):
   page=browser.new_page(viewport={'width':width,'height':900})
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
@@ -43,7 +43,7 @@ with sync_playwright() as pw:
   for c in reversed(comments[:-1]):
    page.keyboard.press('ArrowLeft');expect(f.locator('#sce-text')).to_have_text(c.strip())
   page.keyboard.press('End');expect(f.locator('#sce-text')).to_have_text(comments[-1].strip())
-  assert f.locator('#sce-panel').evaluate('e=>{const b=document.querySelector("#surface").getBoundingClientRect(),p=e.getBoundingClientRect();return innerWidth<560?p.top>=b.bottom:p.left>=b.right}')
+  assert f.locator('#sce-panel').evaluate('e=>{const b=document.querySelector("#surface").getBoundingClientRect(),p=e.getBoundingClientRect();return innerWidth<320?p.top>=b.bottom:p.left>=b.right}')
   assert not f.locator('#study-layout').evaluate('e=>document.documentElement.scrollWidth>innerWidth')
   f.locator('#mode').select_option('pure');expect(f.locator('#sce-panel')).to_be_hidden()
   f.locator('#mode').select_option('hybrid');expect(f.locator('#sce-text')).to_have_text(comments[-1].strip())

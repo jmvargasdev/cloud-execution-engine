@@ -104,6 +104,16 @@ def register_cve(server, analyze, domain: str):
     def lae_ui() -> str:
         return pilot_html
 
+    # Hosts may cache earlier tool metadata and request the old outputTemplate.
+    # Resolve those URIs to the active SCE widget; Git refs/deployments remain immutable.
+    for legacy_uri in ("ui://cve/board-lae-v1.0.0-pilot-rc2.html",
+                       "ui://cve/board-lae-v1.0.0-pilot-rc3.html"):
+        server.resource(legacy_uri, mime_type=MIME, name="CVE LAE · SCE 1.0 compatibility",
+                        meta={"ui":{"domain":domain,"prefersBorder":True,
+                                    "csp":{"connectDomains":[],"resourceDomains":[]}},
+                              "openai/widgetDomain":domain,
+                              "openai/widgetDescription":"Current SCE widget at a legacy resource URI."})(lae_ui)
+
     @server.tool(name="cve_board_lae_pilot", title="Abrir LAE RC3 con SCE",
                  annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False,
                                              idempotentHint=True, openWorldHint=False),
@@ -119,5 +129,7 @@ def register_cve(server, analyze, domain: str):
         overlays: Annotated[list[Overlay] | None,Field(max_length=32)] = None,
     ) -> dict[str, Any]:
         """Opt-in LAE/SCE board; ordinary chess uses cve_board. For SCE, supply legal PGN with one {SCE v1: ...} post-move annotation per mainline ply."""
-        return cve_board(format,position,depth,multipv,mode,overlays)
+        result = cve_board(format,position,depth,multipv,mode,overlays)
+        result["widget_revision"] = "sce-1.0.0-hotfix1"
+        return result
 

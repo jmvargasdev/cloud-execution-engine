@@ -1,8 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CVE LAE RC3 · SCE 1.0</title><style>:root{font:14px/1.4 system-ui;color-scheme:light dark}body{margin:0;padding:10px}main{max-width:1040px;margin:auto;min-width:0}*{box-sizing:border-box}
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CVE LAE RC3 · SCE 1.0 (HF1)</title><style>:root{font:14px/1.4 system-ui;color-scheme:light dark}body{margin:0;padding:10px}main{max-width:1040px;margin:auto;min-width:0}*{box-sizing:border-box}
 h1{font-size:1rem;margin:0}#widget-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:.5em}#expand{min-height:32px;border-radius:5px;border:1px solid #868686;padding:4px 10px}
 [hidden]{display:none!important}
-#study-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+#study-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+@media(max-width:319px){#study-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:559px){#history-pane{font-size:12px}#sce-panel{padding:6px}#move-scroll th,#move-scroll td{padding:2px}#move-scroll th:first-child{width:2em}#move-rows button{padding:2px;font-size:.9em}#history-hint{font-size:.7rem}}
 #board-pane,#history-pane{min-width:0}
 #surface{max-width:488px;width:100%;position:relative;aspect-ratio:1;margin:auto}
 #surface:focus-visible{outline:2px solid #2359a0;outline-offset:2px}
@@ -26,7 +28,7 @@ h1{font-size:1rem;margin:0}#widget-header{display:flex;align-items:center;justif
 #pv p{margin:.35em 0;font-size:.82rem}
 #engine-panel fieldset{margin-top:.4em}
 @media(min-width:560px){
- #study-layout{grid-template-columns:minmax(0,1.45fr) minmax(208px,1fr)}
+ #study-layout{grid-template-columns:minmax(0,1.45fr) minmax(208px,1fr);gap:12px}
 }
 @media(min-width:850px){
  #study-layout{grid-template-columns:minmax(0,488px) minmax(0,1fr)}
@@ -56,7 +58,7 @@ h1{font-size:1rem;margin:0}#widget-header{display:flex;align-items:center;justif
 @media(min-width:560px){#move-scroll{max-height:clamp(250px,48vh,420px)}}
 @media(pointer:coarse){#move-rows button,#move-line{min-height:44px}}
 </style>
-<main><header id="widget-header"><h1>LAE RC3 · SCE 1.0</h1><button id="expand" type="button" hidden>Ampliar</button></header><p id="display-message" role="status" hidden></p>
+<main><header id="widget-header"><h1>LAE RC3 · SCE 1.0 (HF1)</h1><button id="expand" type="button" hidden>Ampliar</button></header><p id="display-message" role="status" hidden></p>
 <div id="study-layout">
 <section id="board-pane" aria-label="Tablero"><div id="surface" tabindex="0" aria-label="Tablero de ajedrez"><div id="board"></div><svg id="arrows-svg" viewBox="0 0 488 488" aria-hidden="true"></svg><div id="hit" aria-label="Casillas interactivas"></div></div>
 <div id="promotion" role="group" aria-label="Elegir pieza de promoción" hidden></div>

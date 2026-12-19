@@ -16,7 +16,7 @@ import bK from './pieces/bK.svg';import bQ from './pieces/bQ.svg';import bR from
 import bB from './pieces/bB.svg';import bN from './pieces/bN.svg';import bP from './pieces/bP.svg';
 const assets={wK,wQ,wR,wB,wN,wP,bK,bQ,bR,bB,bN,bP};
 const $=n=>document.getElementById(n);
-const app=new App({name:'CVE LAE Pilot',version:'1.0.0-sce.1'},{});
+const app=new App({name:'CVE LAE Pilot',version:'1.0.0-sce.1-hotfix1'},{});
 const evas=new EvaluationSession();
 let pg=parsePgn('*'), data=null, connected=false, flipped=false, session=0, view=0, calls=0, flight=false, notice='';
 const game=pg.study,hidden=new Set();
